@@ -39,20 +39,22 @@ function _conversion_stage(operation::Function, stage::Symbol)
 end
 
 """
-    convert_taxonomy(taxonomy_path; llm=nothing, output_path="ontology.owl")
+    convert_taxonomy(taxonomy_path; llm=nothing, output_path="ontology.owl", pages=nothing)
 
 Load and parse taxonomy input, extract and validate an intermediate template,
 generate and validate an ontology, then write RDF/XML to `output_path`.
 Returns a `ConversionResult` containing the parsed input, template, ontology,
 and exported file path. An LLM implementation is required for extraction.
+For PDF input, `pages` optionally restricts text extraction to a page range.
 """
 function convert_taxonomy(
     taxonomy_path::AbstractString;
     llm=nothing,
     output_path::AbstractString="ontology.owl",
+    pages::Union{Nothing,AbstractUnitRange{<:Integer}}=nothing,
 )
     document = _conversion_stage(:input_loading) do
-        Taxonomy.load_taxonomy(taxonomy_path)
+        Taxonomy.load_taxonomy(taxonomy_path; pages=pages)
     end
 
     taxonomy = _conversion_stage(:taxonomy_parsing) do

@@ -125,3 +125,40 @@ end
         @test isempty(parse_error_llm.prompts)
     end
 end
+
+@testset "PDF input runs through the pipeline" begin
+    isdefined(Main, :write_test_pdf) ||
+        include(joinpath(dirname(@__DIR__), "taxonomy", "pdf_fixture.jl"))
+    response = """
+    {"schema_version":"1.0",
+     "concepts":[
+       {"id":"privacy-concerns","name":"Privacy concerns","labels":[],"description":null,"parent":null,"metadata":{}},
+       {"id":"general","name":"General privacy concerns","labels":[],"description":null,"parent":"privacy-concerns","metadata":{}}],
+     "relationships":[],"properties":[],
+     "metadata":{"iri":"https://example.org/pdf-test"}}
+    """
+    mktempdir() do directory
+        pdf_path = write_test_pdf(joinpath(directory, "paper.pdf"), TEST_PDF_PAGES)
+        llm = LLM.MockLLM(response)
+        result = Pipeline.convert_taxonomy(
+            pdf_path; llm=llm, output_path=joinpath(directory, "out.owl"), pages=1:2,
+        )
+        @test result.taxonomy.format == :pdf
+        @test isfile(result.output_path)
+        prompt = only(llm.prompts)
+        @test occursin("Input format: pdf (plain text extracted from a PDF", prompt)
+        @test occursin("Specific privacy concerns", prompt)
+        @test !occursin("Information control", prompt)  # page 3 excluded
+
+        bad_pdf = joinpath(directory, "bad.pdf")
+        write(bad_pdf, "not a pdf")
+        error = try
+            Pipeline.convert_taxonomy(bad_pdf; llm=LLM.MockLLM("{}"))
+            nothing
+        catch caught
+            caught
+        end
+        @test error isa Pipeline.ConversionError
+        @test error.stage == :input_loading
+    end
+end

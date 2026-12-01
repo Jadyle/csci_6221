@@ -1,0 +1,327 @@
+{
+  "schema_version": "1.0",
+  "concepts": [
+    {
+      "id": "consumer-privacy-concern",
+      "name": "Consumer privacy concern in e-commerce",
+      "labels": ["Privacy concern"],
+      "description": "Worries that arise when consumer information is collected and used by entities for purposes and in ways not intended by the individual.",
+      "parent": null,
+      "metadata": {"section": "Introduction; Fig. 4"}
+    },
+    {
+      "id": "general-privacy-concern",
+      "name": "General privacy concern",
+      "labels": [],
+      "description": "Broader overall concerns shaped by the common practices of online firms in dealing with customer information, independent of context.",
+      "parent": "consumer-privacy-concern",
+      "metadata": {"section": "Thematic analysis findings"}
+    },
+    {
+      "id": "specific-privacy-concern",
+      "name": "Specific privacy concern",
+      "labels": [],
+      "description": "Narrow concerns about the information practices of a particular online firm, in a particular context and situation.",
+      "parent": "consumer-privacy-concern",
+      "metadata": {"section": "Thematic analysis findings"}
+    },
+    {
+      "id": "consumer-attributes-and-privacy",
+      "name": "Consumer attributes and privacy",
+      "labels": ["Theme 1"],
+      "description": "Individual differences between consumers in terms of privacy, including demographics, traits, experience, knowledge, and awareness.",
+      "parent": "general-privacy-concern",
+      "metadata": {"section": "Theme 1", "share_of_reviewed_articles": 0.55}
+    },
+    {
+      "id": "privacy-knowledge-and-awareness",
+      "name": "Privacy knowledge and awareness",
+      "labels": [],
+      "description": "Consumers' knowledge, awareness, experience, and literacy in relation to online privacy, such as internet literacy and online self-efficacy.",
+      "parent": "consumer-attributes-and-privacy",
+      "metadata": {"section": "Theme 1; Fig. 2"}
+    },
+    {
+      "id": "individual-dispositions-and-traits",
+      "name": "Individual dispositions and traits",
+      "labels": [],
+      "description": "Consumers' dispositions, qualities, and personality traits, such as disposition to trust, disposition to privacy, and big five personality factors.",
+      "parent": "consumer-attributes-and-privacy",
+      "metadata": {"section": "Theme 1; Fig. 2"}
+    },
+    {
+      "id": "consumer-demographics",
+      "name": "Consumer demographics",
+      "labels": [],
+      "description": "Demographic factors such as gender and age, whose effects on privacy concerns are not fully conclusive.",
+      "parent": "consumer-attributes-and-privacy",
+      "metadata": {"section": "Theme 1; Fig. 2"}
+    },
+    {
+      "id": "macro-environment",
+      "name": "Macro environment surrounding consumer privacy",
+      "labels": ["Theme 2"],
+      "description": "External conditions beyond the individual consumer or vendor and mostly uncontrollable by the consumer.",
+      "parent": "general-privacy-concern",
+      "metadata": {"section": "Theme 2", "share_of_reviewed_articles": 0.17}
+    },
+    {
+      "id": "culture",
+      "name": "Culture",
+      "labels": [],
+      "description": "Beliefs closely held by individuals in a society that direct their privacy attitudes and behavior.",
+      "parent": "macro-environment",
+      "metadata": {"section": "Theme 2"}
+    },
+    {
+      "id": "privacy-regulation",
+      "name": "Privacy laws and industry regulations",
+      "labels": [],
+      "description": "Government and industry regulations that safeguard privacy rights and increase consumers' control over their information.",
+      "parent": "macro-environment",
+      "metadata": {"section": "Theme 2"}
+    },
+    {
+      "id": "social-norms",
+      "name": "Social norms",
+      "labels": [],
+      "description": "Social-relational determinants of privacy concerns.",
+      "parent": "macro-environment",
+      "metadata": {"section": "Theme 2"}
+    },
+    {
+      "id": "technology-mediated-privacy",
+      "name": "Technology-mediated e-commerce privacy",
+      "labels": [],
+      "description": "Privacy concerns arising from technologies in which e-commerce operates, such as online platforms, big data, AI, IoT, virtual assistants, VR/AR, and blockchain.",
+      "parent": "general-privacy-concern",
+      "metadata": {"section": "Three potential themes", "future_research_theme": true}
+    },
+    {
+      "id": "vendor-related-attributes",
+      "name": "Vendor-related attributes and consumer privacy",
+      "labels": ["Theme 3"],
+      "description": "Vendor attributes, initiatives, and actions that form consumer privacy concerns.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 3", "share_of_reviewed_articles": 0.40}
+    },
+    {
+      "id": "privacy-assurance-mechanisms",
+      "name": "Privacy assurance mechanisms",
+      "labels": [],
+      "description": "Visible assurances such as privacy policies and third-party assurance seals.",
+      "parent": "vendor-related-attributes",
+      "metadata": {"section": "Theme 3"}
+    },
+    {
+      "id": "website-quality",
+      "name": "Website appeal and quality",
+      "labels": [],
+      "description": "Web investment, informativeness, design, information quality, communication quality, and social presence that signal a site's protection and security.",
+      "parent": "vendor-related-attributes",
+      "metadata": {"section": "Theme 3"}
+    },
+    {
+      "id": "vendor-reputation",
+      "name": "Vendor reputation",
+      "labels": [],
+      "description": "Social evaluation of a vendor based on past interactions, secondhand information, peer reviews, and third-party ratings.",
+      "parent": "vendor-related-attributes",
+      "metadata": {"section": "Theme 3"}
+    },
+    {
+      "id": "consumer-vendor-interaction",
+      "name": "Consumer-vendor interaction",
+      "labels": ["Theme 4"],
+      "description": "The nature of the interaction and information exchange between consumers and vendors.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 4", "share_of_reviewed_articles": 0.34}
+    },
+    {
+      "id": "information-type-and-sensitivity",
+      "name": "Information type and sensitivity",
+      "labels": [],
+      "description": "The type of data requested and its perceived intimacy level.",
+      "parent": "consumer-vendor-interaction",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "information-congruency",
+      "name": "Information congruency",
+      "labels": [],
+      "description": "Relevance of requested information to the exchange; irrelevant requests are perceived as unfair.",
+      "parent": "consumer-vendor-interaction",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "information-asymmetry",
+      "name": "Information asymmetry and power imbalance",
+      "labels": [],
+      "description": "Imbalances between consumers and vendors in the data-driven marketplace.",
+      "parent": "consumer-vendor-interaction",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "vendor-familiarity",
+      "name": "Familiarity",
+      "labels": [],
+      "description": "A consumer's degree of acquaintance with the selling entity, including knowledge of the vendor and its procedures.",
+      "parent": "consumer-vendor-interaction",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "consumer-vendor-trust",
+      "name": "Consumer-vendor trust relationship",
+      "labels": ["Theme 5", "Trust"],
+      "description": "The intention to accept vulnerability based on positive expectations of a vendor's competence, reliability, safety, benevolence, and integrity.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 5", "share_of_reviewed_articles": 0.42}
+    },
+    {
+      "id": "ecommerce-benefits",
+      "name": "E-commerce benefits and consumer privacy",
+      "labels": ["Theme 6"],
+      "description": "Benefits of e-commerce and how they shape consumer privacy decisions, as described by the privacy calculus.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 6", "share_of_reviewed_articles": 0.34}
+    },
+    {
+      "id": "monetary-benefits",
+      "name": "Monetary benefits",
+      "labels": [],
+      "description": "Financial incentives that motivate information exchange.",
+      "parent": "ecommerce-benefits",
+      "metadata": {"section": "Theme 6"}
+    },
+    {
+      "id": "non-monetary-benefits",
+      "name": "Non-monetary benefits",
+      "labels": [],
+      "description": "Benefits such as personalization, customization, convenience, and usefulness of online products and services.",
+      "parent": "ecommerce-benefits",
+      "metadata": {"section": "Theme 6"}
+    },
+    {
+      "id": "privacy-related-risks",
+      "name": "Privacy-related risks and concerns",
+      "labels": ["Theme 7"],
+      "description": "Harm, damage, and dangers that can result from the collection and use of consumer data, and consumer worries over such risks.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 7", "share_of_reviewed_articles": 0.32}
+    },
+    {
+      "id": "security-concerns",
+      "name": "Security concerns",
+      "labels": [],
+      "description": "Concerns about a vendor's ability to complete a transaction safely, without fraud or failures.",
+      "parent": "privacy-related-risks",
+      "metadata": {"section": "Theme 7"}
+    },
+    {
+      "id": "information-control",
+      "name": "Information control and privacy",
+      "labels": ["Theme 8"],
+      "description": "Consumers' beliefs about their influence over the release and dissemination of their personal information.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Theme 8", "share_of_reviewed_articles": 0.15}
+    },
+    {
+      "id": "situational-privacy-determinants",
+      "name": "Individual-centered situational privacy determinants",
+      "labels": [],
+      "description": "Psychological and cognitive processes, such as emotions, habits, and mental biases, that shape privacy in a situation.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Three potential themes", "future_research_theme": true}
+    },
+    {
+      "id": "decision-environment",
+      "name": "Decision-environment in situational privacy",
+      "labels": [],
+      "description": "Factors in the information-sharing micro environment that are external to both vendor and consumer, such as interruptions, time pressure, and ambient conditions.",
+      "parent": "specific-privacy-concern",
+      "metadata": {"section": "Three potential themes", "future_research_theme": true}
+    }
+  ],
+  "relationships": [
+    {
+      "id": "knowledge-reduces-concern",
+      "name": "reduces",
+      "source": "privacy-knowledge-and-awareness",
+      "target": "consumer-privacy-concern",
+      "description": "Internet experience, literacy, and online self-efficacy are negatively related to privacy concerns.",
+      "metadata": {"section": "Theme 1"}
+    },
+    {
+      "id": "regulation-reduces-concern",
+      "name": "reduces general concern",
+      "source": "privacy-regulation",
+      "target": "general-privacy-concern",
+      "description": "Effective privacy legislation reduces consumers' overall privacy concerns.",
+      "metadata": {"section": "Theme 2"}
+    },
+    {
+      "id": "assurance-lessens-concern",
+      "name": "lessens",
+      "source": "privacy-assurance-mechanisms",
+      "target": "specific-privacy-concern",
+      "description": "Privacy policies and third-party seals lessen privacy and security concerns.",
+      "metadata": {"section": "Theme 3"}
+    },
+    {
+      "id": "reputation-builds-trust",
+      "name": "builds",
+      "source": "vendor-reputation",
+      "target": "consumer-vendor-trust",
+      "description": "Vendor reputation significantly builds trust.",
+      "metadata": {"section": "Theme 3"}
+    },
+    {
+      "id": "sensitivity-increases-concern",
+      "name": "increases",
+      "source": "information-type-and-sensitivity",
+      "target": "specific-privacy-concern",
+      "description": "High information sensitivity increases privacy concerns.",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "familiarity-reduces-risk",
+      "name": "reduces perceived",
+      "source": "vendor-familiarity",
+      "target": "privacy-related-risks",
+      "description": "Familiarity has a negative impact on perceived risks and privacy concerns.",
+      "metadata": {"section": "Theme 4"}
+    },
+    {
+      "id": "trust-mitigates-risk",
+      "name": "mitigates",
+      "source": "consumer-vendor-trust",
+      "target": "privacy-related-risks",
+      "description": "Trust plays a critical role in mitigating uncertainty in the online context.",
+      "metadata": {"section": "Theme 5"}
+    },
+    {
+      "id": "benefits-offset-risks",
+      "name": "traded off against",
+      "source": "ecommerce-benefits",
+      "target": "privacy-related-risks",
+      "description": "Consumers weigh perceived benefits against perceived risks before disclosing information (privacy calculus).",
+      "metadata": {"section": "Theme 6"}
+    },
+    {
+      "id": "control-reduces-concern",
+      "name": "reduces",
+      "source": "information-control",
+      "target": "specific-privacy-concern",
+      "description": "The ability to control information has a significant direct impact on privacy concerns.",
+      "metadata": {"section": "Theme 8"}
+    }
+  ],
+  "properties": [],
+  "metadata": {
+    "iri": "https://example.org/taxonomy-ontology-converter/ecommerce-privacy",
+    "version": "1.0",
+    "label": "Taxonomy of consumer privacy concerns in e-commerce",
+    "source": "Bandara, Fernando & Akter (2020), Privacy concerns in E-commerce: A taxonomy and a future research agenda, Electronic Markets 30:629-647, doi:10.1007/s12525-019-00375-6",
+    "extraction": "Hand-written stand-in for an LLM response, used by examples/pdf_conversion.jl"
+  }
+}

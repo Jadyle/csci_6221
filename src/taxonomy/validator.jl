@@ -29,7 +29,7 @@ function validate_taxonomy(taxonomy::ParsedTaxonomy)
         "content",
         "taxonomy input must not be empty",
     ))
-    taxonomy.format in (:json, :csv, :html, :markdown, :xml, :text) ||
+    taxonomy.format in (:json, :csv, :html, :markdown, :xml, :text, :pdf) ||
         push!(issues, TaxonomyValidationIssue(
             :unsupported_format,
             "format",

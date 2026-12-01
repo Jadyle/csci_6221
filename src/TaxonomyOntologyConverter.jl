@@ -5,6 +5,7 @@ export hello, Taxonomy, Template, LLM, Ontology, Enrichment, Utils
 hello() = "Hello from TaxonomyOntologyConverter!"
 
 module Taxonomy
+include("taxonomy/pdf.jl")
 include("taxonomy/loader.jl")
 include("taxonomy/parser.jl")
 include("taxonomy/validator.jl")

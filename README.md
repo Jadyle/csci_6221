@@ -62,15 +62,43 @@ RDF.jl is currently unregistered and is pinned to a reviewed git revision in
 
 ## Taxonomy input format
 
-`convert_taxonomy(path; ...)` accepts a path to a non-empty text file.
+`convert_taxonomy(path; ...)` accepts a path to a non-empty text file or a PDF.
 The loader recognizes `.json`, `.csv`, `.html`/`.htm`, `.md`/`.markdown`,
-`.xml`, and `.txt` extensions. Unknown extensions are treated as text.
+`.xml`, `.txt`, and `.pdf` extensions. Unknown extensions are treated as text.
 
 At present, parsing normalizes line endings and checks JSON syntax for `.json`
 files. It does not interpret CSV columns, XML elements, HTML, or Markdown into a
 taxonomy structure. Those documents are passed as text to the configured LLM
 for extraction. The LLM provider is responsible for handling input size limits
 and any provider-specific document processing.
+
+### PDF input
+
+PDF files, such as research papers that describe a taxonomy, are converted to
+readable UTF-8 text with Poppler's `pdftotext` (installed automatically through
+the `Poppler_jll` package). Extraction follows the reading order of
+multi-column layouts, and removes page numbers and running headers/footers that
+repeat across pages. The LLM is told the input is text extracted from a PDF and
+that the taxonomy may be described in prose.
+
+Use `pages` to limit extraction to a page range, for example to skip a paper's
+reference list:
+
+```julia
+result = convert_taxonomy("paper.pdf"; llm=my_llm, output_path="paper.owl", pages=1:14)
+```
+
+Limitations: text inside figures stored as images (for example a taxonomy
+diagram) is not recovered, tables lose their layout, and scanned PDFs without
+a text layer raise `Taxonomy.PDFExtractionError` because they need OCR first.
+To inspect the text the LLM will receive, run:
+
+```sh
+julia --project=. examples/pdf_to_text.jl paper.pdf 1 14
+```
+
+This writes `data/intermediate/paper.txt`. `Taxonomy.extract_pdf_text(path;
+pages)` returns the same text from Julia.
 
 The bundled text example is an indented hierarchy:
 
@@ -212,6 +240,19 @@ writes `data/output/example-pipeline.owl`; open that file in Protégé. Replace
 `MockLLM` with an implementation of `LLM.AbstractLLM` to connect a real
 provider.
 
+To convert a PDF paper end to end:
+
+```sh
+julia --project=. examples/pdf_conversion.jl path/to/s12525-019-00375-6.pdf 1 14
+```
+
+This extracts text from Bandara, Fernando & Akter (2020), *Privacy concerns in
+E-commerce: A taxonomy and a future research agenda*, and writes
+`data/output/s12525-019-00375-6.owl`. The PDF is not bundled. The example's
+`MockLLM` returns a hand-written extraction of that paper's taxonomy
+([`examples/privacy-paper-extraction.json`](./examples/privacy-paper-extraction.json)),
+so other PDFs need a real LLM provider.
+
 ## Testing
 
 Run the package test suite from the repository root:
@@ -226,7 +267,7 @@ Or, in the Julia REPL:
 ] test
 ```
 
-Tests cover taxonomy loading/parsing/validation, template creation and
+Tests cover taxonomy loading/parsing/validation, PDF text extraction, template creation and
 validation, mock LLM extraction, ontology generation and validation, RDF/XML
 serialization, enrichment review/application, and end-to-end conversion.
 Tests do not require API credentials or network access.
@@ -240,7 +281,10 @@ Tests do not require API credentials or network access.
 ├── .gitignore
 ├── examples/
 │   ├── basic_conversion.jl
-│   └── mock-extraction.json
+│   ├── mock-extraction.json
+│   ├── pdf_conversion.jl
+│   ├── pdf_to_text.jl
+│   └── privacy-paper-extraction.json
 ├── data/
 │   ├── input/
 │   ├── intermediate/
