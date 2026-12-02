@@ -126,3 +126,50 @@ const IR = TaxonomyOntologyConverter.Template
         @test :parent_cycle in getfield.(IR.validate(template), :code)
     end
 end
+
+@testset "Template repair for small-model mistakes" begin
+    T = TaxonomyOntologyConverter.Template
+    broken = T.IntermediateTemplate(
+        concepts=[
+            T.Concept("root"; name="Privacy Concern"),
+            T.Concept("trust"; name="Trust", parent="Privacy Concern"),      # parent given by name
+            T.Concept("risk"; labels=["Risk"], parent="unknown-thing"),        # unknown parent
+            T.Concept("bare"),                                                 # no name or label
+            T.Concept("trust"; name="Duplicate"),                              # repeated ID
+            T.Concept("a"; name="A", parent="b"), T.Concept("b"; name="B", parent="a"),  # cycle
+        ],
+        relationships=[
+            T.ObjectRelationship("trust"; name="reduces", source="Trust", target="risk"),  # ID clash, name ref
+            T.ObjectRelationship("r2"; name="mitigates", source="trust", target=nothing),  # no target
+            T.ObjectRelationship("r3"; source="trust", target="risk"),                     # no name
+        ],
+        properties=[
+            T.DataProperty("risk"; name="score", value_type="float", domain="Risk"),
+            T.DataProperty("p2"; name="note", value_type=nothing),
+            T.DataProperty("p3"; name="weight", value_type="int", domain="Nowhere"),
+        ],
+    )
+    @test !isempty(T.validate(broken))
+    fixed, notes = T.repair(broken)
+    @test isempty(T.validate(fixed))
+    byid = Dict(c.id => c for c in fixed.concepts)
+    @test length(fixed.concepts) == 6
+    @test byid["trust"].parent == "root"
+    @test byid["risk"].parent === nothing
+    @test byid["bare"].labels == ["bare"]
+    @test count(c -> c.parent === nothing, [byid["a"], byid["b"]]) == 1
+    @test only(fixed.relationships).id == "trust-relationship"
+    @test only(fixed.relationships).source == "trust"
+    @test [p.id for p in fixed.properties] == ["risk-property", "p3"]
+    @test fixed.properties[1].domain == "risk"
+    @test fixed.properties[2].domain === nothing
+    for fragment in ("dropped a second concept", "unknown parent 'unknown-thing'", "parent cycle",
+                     "renamed repeated ID 'trust'", "no a known target", "no name or value type",
+                     "unknown domain 'Nowhere'", "used its ID as label")
+        @test any(note -> occursin(fragment, note), notes)
+    end
+    # A valid template is returned unchanged with no notes.
+    clean, clean_notes = T.repair(fixed)
+    @test isempty(clean_notes)
+    @test T.to_json(clean) == T.to_json(fixed)
+end

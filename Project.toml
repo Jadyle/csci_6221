@@ -5,18 +5,22 @@ authors = ["Lina"]
 
 [deps]
 EzXML = "8f5d6c58-4d21-5cfd-889c-e3ad7ee6a615"
+HTTP = "cd3eb016-35fb-5094-929b-558a96fad6f3"
 JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 Poppler_jll = "9c32591e-4766-534b-9725-b71a8799265b"
 RDF = "3fbc022c-18f7-42fc-beaf-ca56153ab0b3"
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 
 [sources]
 RDF = {rev = "ea3db42b7c7426bbc05d9e50288a266f3d0117bb", url = "https://github.com/mthelm85/RDF.jl"}
 
 [compat]
 EzXML = "1.2.3"
+HTTP = "2.16.0"
 JSON = "1.13.4"
 Poppler_jll = "25.10.0"
 RDF = "0.1.0"
+Random = "1.11.0"
 julia = "1.11"
 
 [extras]

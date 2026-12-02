@@ -104,3 +104,47 @@ end
         "A taxonomy.",
     )
 end
+
+@testset "Locating the taxonomy a document presents" begin
+    LLMm = TaxonomyOntologyConverter.LLM
+    paper = TaxonomyOntologyConverter.Taxonomy.ParsedTaxonomy("paper.pdf", :pdf,
+        "Methodology: we reviewed 99 articles. Fig. 4 shows a taxonomy of privacy concerns with general and specific concerns.")
+    locate_prompt = LLMm.build_location_prompt(paper; focus="privacy concerns")
+    extract_prompt = LLMm.build_extraction_prompt(paper)
+    # Both prompts begin with the same preamble and document, so servers can reuse it.
+    shared = LLMm._document_block(paper)
+    @test startswith(locate_prompt, shared)
+    @test startswith(extract_prompt, shared)
+    @test occursin("Fig. 4 shows a taxonomy", shared)
+    @test occursin("identify the taxonomy", locate_prompt)
+    @test occursin("The user is looking for the taxonomy about: \"privacy concerns\"", locate_prompt)
+    @test occursin("not the document itself", extract_prompt)
+
+    answer = """Sure! {"found": true, "title": "Taxonomy of privacy concerns", "subject": "consumer privacy concerns",
+        "location": "Fig. 4", "top_level_categories": ["General privacy concerns", " Specific privacy concerns ", ""],
+        "notes": null} Hope this helps."""
+    target = LLMm.parse_taxonomy_target(answer)
+    @test target.title == "Taxonomy of privacy concerns"
+    @test target.location == "Fig. 4"
+    @test target.categories == ["General privacy concerns", "Specific privacy concerns"]
+    @test target.notes === nothing
+    @test occursin("top-level", sprint(show, MIME("text/plain"), target))
+
+    targeted = LLMm.build_extraction_prompt(paper; target=target, focus="  " * "x"^400)
+    @test occursin("TARGET TAXONOMY", targeted)
+    @test occursin("- Title: Taxonomy of privacy concerns", targeted)
+    @test occursin("- Top-level categories: General privacy concerns; Specific privacy concerns", targeted)
+    @test occursin("\"" * "x"^300 * "\"", targeted)  # focus is trimmed to 300 characters
+    @test !occursin("TARGET TAXONOMY", LLMm.build_extraction_prompt(paper))
+
+    not_found = try LLMm.parse_taxonomy_target("""{"found": false, "notes": "a recipe"}"""); nothing catch e; e end
+    @test not_found isa LLMm.TaxonomyNotFoundError
+    @test occursin("a recipe", sprint(showerror, not_found))
+    @test_throws LLMm.ExtractionResponseError LLMm.parse_taxonomy_target("no idea")
+    @test_throws LLMm.ExtractionResponseError LLMm.parse_taxonomy_target("""{"found": true}""")
+    @test LLMm.locate_taxonomy(LLMm.MockLLM(answer), paper).subject == "consumer privacy concerns"
+
+    cycling = LLMm.MockLLM(["one", "two"])
+    @test [LLMm.complete(cycling, "p") for _ in 1:3] == ["one", "two", "one"]
+    @test_throws ArgumentError LLMm.MockLLM(String[])
+end

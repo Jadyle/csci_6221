@@ -22,6 +22,23 @@ function Base.showerror(io::IO, error::OntologyGenerationError)
     end
 end
 
+# Bare type names that models write for data properties, mapped to XML Schema
+# datatypes (`xsd:` names, which serialization expands). Prefixed names such as
+# `xsd:string`, full IRIs, and unknown names are used as given.
+const _XSD_TYPE_NAMES = Dict(
+    "string" => "string", "str" => "string", "text" => "string",
+    "integer" => "integer", "int" => "integer", "number" => "decimal",
+    "decimal" => "decimal", "float" => "float", "double" => "double",
+    "boolean" => "boolean", "bool" => "boolean",
+    "date" => "date", "datetime" => "dateTime", "time" => "time", "uri" => "anyURI", "url" => "anyURI",
+)
+
+function _datatype_iri(value_type::AbstractString)
+    occursin(':', value_type) && return String(value_type)
+    xsd = get(_XSD_TYPE_NAMES, replace(lowercase(strip(value_type)), r"[\s_-]" => ""), nothing)
+    return xsd === nothing ? String(value_type) : "xsd:" * xsd
+end
+
 function _metadata_text(metadata, key::String)
     value = get(metadata, key, nothing)
     isnothing(value) && return nothing
@@ -138,7 +155,7 @@ function generate_ontology(template::Template.IntermediateTemplate)
 
     for property in sort(template.properties; by=property -> property.id)
         domains = isnothing(property.domain) ? String[] : [property.domain]
-        ranges = isnothing(property.value_type) ? String[] : [property.value_type]
+        ranges = isnothing(property.value_type) ? String[] : [_datatype_iri(property.value_type)]
         add_data_property!(
             ontology,
             property.id;

@@ -17,15 +17,20 @@ using JSON
 include("template/schema.jl")
 include("template/validation.jl")
 include("template/serialization.jl")
+include("template/repair.jl")
 end
 
 module LLM
 using JSON
 import ..Taxonomy
-using ..Template: IntermediateTemplate, ValidationIssue, from_json, validate
+using ..Template: IntermediateTemplate, Concept, ObjectRelationship, ValidationIssue, from_json, validate
 
 include("llm/prompting.jl")
 include("llm/extraction.jl")
+include("llm/locate.jl")
+include("llm/staged.jl")
+include("llm/claude.jl")
+include("llm/local.jl")
 end
 
 module Ontology
@@ -57,5 +62,6 @@ include("utils/configuration.jl")
 end
 
 include("pipeline.jl")
+include("interface/server.jl")
 
 end

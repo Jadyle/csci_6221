@@ -60,6 +60,117 @@ using TaxonomyOntologyConverter
 RDF.jl is currently unregistered and is pinned to a reviewed git revision in
 `Project.toml`. The package does not install or configure an LLM provider.
 
+## Desktop interface
+
+A small window lets you drag a file in and save the resulting ontology. Start it
+from the repository root:
+
+```sh
+julia --project=. bin/interface.jl
+```
+
+The converter opens in its own window (a Chrome, Edge, Chromium or Brave app
+window, or a browser tab if none is installed). Drop a PDF, text, Markdown,
+JSON, CSV, HTML, or XML file, optionally enter a page range for a PDF (`1-14`),
+and press **Convert**. The result line links to the `.owl` file, the extracted
+text, and the intermediate template. Closing the window quits.
+
+The extraction model is chosen automatically: a local Ollama model when Ollama
+is running, otherwise Claude when `ANTHROPIC_API_KEY` is set. Click **[change]**
+next to the model name to pick another one. Command-line options:
+
+| Option | Effect |
+| --- | --- |
+| `--provider ollama --model llama3.2` | local model through Ollama |
+| `--provider openai --base-url URL --model NAME` | any OpenAI-compatible server (`OPENAI_API_KEY` is sent if set) |
+| `--provider claude [--model ID]` | Claude API with `ANTHROPIC_API_KEY` |
+| `--provider demo` | canned answer for the Bandara et al. (2020) paper only |
+| `--browser`, `--no-open`, `--port 9000` | open a browser tab, open nothing, or change the port |
+
+The interface runs on this computer only (127.0.0.1) and rejects requests from
+web sites. Uploads and results are kept in a temporary folder deleted when the
+program exits. API keys typed into the window are kept in memory only.
+Conversions in the interface run `Template.repair`, which fixes common
+structural mistakes in a model's answer; the corrections are listed under the
+result. From Julia, the same interface is `serve_interface(; llm, port, open)`.
+
+## Extraction models
+
+Any provider implements `LLM.AbstractLLM`; pass it as `llm` to
+`convert_taxonomy`.
+
+- **Local models with [Ollama](https://ollama.com)** (free; nothing leaves your
+  computer): install Ollama, run `ollama pull llama3.2` (or a larger model), then
+  `LLM.OllamaLLM(model="llama3.2")`. The context window is sized to the document
+  automatically, and models too small for the document are rejected with a
+  clear message instead of silently cutting it off. Small models (3B parameters)
+  run quickly but find only the top-level concepts; 14B or larger models give
+  much better hierarchies and relationships.
+- **OpenAI-compatible servers**: `LLM.OpenAICompatibleLLM(base_url=..., model=...,
+  api_key="")` works with local servers such as LM Studio
+  (`http://localhost:1234/v1`) or llama.cpp's `llama-server`
+  (`http://localhost:8080/v1`), and with hosted services that offer the same API.
+- **Claude**: `LLM.ClaudeLLM()` calls the Claude Messages API with the key in
+  `ANTHROPIC_API_KEY`. It defaults to the `claude-opus-5-5` model at `high`
+  effort, streams the response, and enables server-side refusal fallback. Pass
+  `model`, `effort`, or `max_tokens` to change these.
+
+```julia
+const LLM = TaxonomyOntologyConverter.LLM
+result = convert_taxonomy("paper.pdf"; llm=LLM.OllamaLLM(model="llama3.2"),
+                          output_path="paper.owl", pages=1:14, repair=true)
+result.repairs  # corrections made to the model's answer
+```
+
+### Papers that present a taxonomy
+
+A research paper usually *presents* a taxonomy (for example "a taxonomy of
+consumer privacy concerns", shown in a figure) among much other material. Pass
+`locate=true` to extract that taxonomy rather than a classification of the whole
+paper: the model is first asked which taxonomy the document presents, its
+subject, where it is described, and its top-level categories
+(`LLM.locate_taxonomy`), and extraction is then limited to it. `focus` names
+the taxonomy wanted when a document contains several:
+
+```julia
+result = convert_taxonomy("paper.pdf"; llm=llm, output_path="paper.owl",
+                          locate=true, focus="privacy concerns in e-commerce")
+result.target  # the taxonomy that was identified
+```
+
+For small local models, `extraction=:staged` goes further and splits the work
+into short questions, each building on the identified taxonomy:
+
+1. which taxonomy the document presents (as above);
+2. its hierarchy: every category with its parent, including grouping levels
+   (such as general versus specific) and categories proposed for future
+   research, each with a supporting quote;
+3. whether the document groups its categories into higher-level groups (such as
+   general versus specific concerns), asked on its own; each category left
+   outside the groups is then placed with its own short question, and moved only
+   when the model quotes a sentence that really appears in the document;
+4. for each category, its definition and the sub-categories the document names;
+5. the relationships the document states between the categories.
+
+The template is then assembled in Julia, so the model never writes identifiers
+or the full template format. Every prompt begins with the same document text,
+so Ollama reads the document once and reuses that work for the later steps.
+
+```julia
+result = convert_taxonomy("paper.pdf"; llm=LLM.OllamaLLM(model="gemma3:27b"),
+                          output_path="paper.owl", extraction=:staged, repair=true,
+                          progress=println)
+```
+
+The interface uses staged extraction for PDF, text, Markdown and HTML files with
+local and OpenAI-compatible models, and one extraction request after locating
+the taxonomy with Claude (where repeating the document costs more). It shows the
+current step while converting and the identified taxonomy under the result; its
+"Taxonomy to extract" field sets `focus`.
+
+When the model's template has no `iri` in its metadata, the pipeline derives
+one from the input file name (`https://example.org/taxonomy-ontology-converter/<name>`).
+
 ## Taxonomy input format
 
 `convert_taxonomy(path; ...)` accepts a path to a non-empty text file or a PDF.
@@ -269,7 +380,9 @@ Or, in the Julia REPL:
 
 Tests cover taxonomy loading/parsing/validation, PDF text extraction, template creation and
 validation, mock LLM extraction, ontology generation and validation, RDF/XML
-serialization, enrichment review/application, and end-to-end conversion.
+serialization, enrichment review/application, end-to-end conversion, template repair, the
+Claude, Ollama and OpenAI-compatible providers (against local fake servers), and
+the interface.
 Tests do not require API credentials or network access.
 
 ## Project structure
@@ -289,6 +402,8 @@ Tests do not require API credentials or network access.
 │   ├── input/
 │   ├── intermediate/
 │   └── output/
+├── bin/
+│   └── interface.jl
 ├── src/
 │   ├── TaxonomyOntologyConverter.jl
 │   ├── pipeline.jl
@@ -297,6 +412,7 @@ Tests do not require API credentials or network access.
 │   ├── llm/
 │   ├── ontology/
 │   ├── enrichment/
+│   ├── interface/
 │   └── utils/
 ├── docs/
 └── test/

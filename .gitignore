@@ -5,3 +5,16 @@
 
 # macOS
 .DS_Store
+
+# Documents and converter output: may contain copyrighted text or personal data.
+# The bundled examples stay tracked.
+*.pdf
+/data/input/*
+!/data/input/.gitkeep
+!/data/input/example-taxonomy.txt
+/data/intermediate/*
+!/data/intermediate/.gitkeep
+!/data/intermediate/example-template.json
+/data/output/*
+!/data/output/.gitkeep
+!/data/output/example.owl

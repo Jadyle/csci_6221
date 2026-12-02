@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taxonomy–Ontology Converter</title>
+<style>
+  :root { --text: #111111; --muted: #444444; --rule: #bbbbbb; --link: #1a0dab; --link-hover: #0b0670; --error: #9b1c1c; --bg: #ffffff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Times New Roman", Times, serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 72px 24px; display: flex; flex-direction: column; gap: 24px; }
+  h1 { margin: 0; font-size: 30px; font-weight: normal; }
+  p { margin: 0; font-size: 18px; line-height: 1.5; }
+  .model { font-size: 15px; color: var(--muted); }
+  a { color: var(--link); } a:hover { color: var(--link-hover); }
+  .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 16px; border: 2px dashed #9a9a9a; font-size: 19px; color: var(--muted); text-align: center; cursor: pointer; }
+  .drop:hover, .drop.over { border-color: var(--text); color: var(--text); }
+  .drop:focus-within { outline: 2px solid var(--link); outline-offset: 2px; }
+  .drop .choose { color: var(--link); text-decoration: underline; }
+  .drop .file { color: var(--text); font-style: italic; }
+  .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .controls { display: flex; align-items: center; gap: 10px; font-size: 18px; flex-wrap: wrap; }
+  .controls label { display: flex; align-items: center; gap: 8px; }
+  .controls input { width: 80px; height: 32px; font-family: inherit; font-size: 17px; padding: 0 6px; border: 1px solid #888888; }
+  button { height: 44px; padding: 0 22px; margin-left: 8px; font-family: inherit; font-size: 18px; background: #f2f2f2; color: var(--text); border: 1px solid #777777; cursor: pointer; }
+  button:hover:not(:disabled) { background: #e6e6e6; }
+  button:disabled { color: #767676; cursor: default; }
+  .hint { font-size: 15px; color: var(--muted); }
+  hr { width: 100%; border: none; border-top: 1px solid var(--rule); margin: 4px 0; }
+  #result { font-size: 18px; line-height: 1.6; min-height: 1.6em; }
+  #result.error { color: var(--error); }
+  .focus { display: flex; align-items: center; gap: 10px; font-size: 18px; flex-wrap: wrap; }
+  .focus input { flex: 1 1 280px; min-width: 0; height: 32px; font-family: inherit; font-size: 17px; padding: 0 6px; border: 1px solid #888888; }
+  #found { font-size: 16px; line-height: 1.5; color: var(--muted); }
+  #repairs { font-size: 16px; line-height: 1.5; color: var(--muted); }
+  #repairs summary { cursor: pointer; }
+  #repairs ul { margin: 8px 0 0; padding-left: 22px; }
+  .linkish { height: auto; padding: 0; margin: 0; border: none; background: none; color: var(--link); text-decoration: underline; font: inherit; cursor: pointer; }
+  .linkish:hover:not(:disabled) { background: none; color: var(--link-hover); }
+  .settings { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; border: 1px solid var(--rule); font-size: 17px; }
+  .settings[hidden] { display: none; }
+  .settings fieldset { margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 8px; }
+  .settings legend { padding: 0; margin-bottom: 8px; font-weight: bold; }
+  .settings .choice { display: flex; align-items: baseline; gap: 8px; }
+  .settings .fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 12px; align-items: center; }
+  .settings .fields[hidden] { display: none; }
+  .settings .fields input, .settings select { width: 100%; height: 32px; font-family: inherit; font-size: 16px; padding: 0 6px; border: 1px solid #888888; background: #ffffff; }
+  .settings .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .settings .actions button { margin-left: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Taxonomy–Ontology Converter</h1>
+  <p>Drop a taxonomy document — a PDF paper, text, Markdown, JSON, CSV, HTML or XML file — to convert it into an OWL ontology.</p>
+  <p class="model"><span id="model">Extraction model: …</span> [<button type="button" class="linkish" id="change-model" aria-expanded="false" aria-controls="settings">change</button>]</p>
+
+  <form class="settings" id="settings" hidden>
+    <fieldset>
+      <legend>Extraction model</legend>
+      <label class="choice"><input type="radio" name="provider" value="ollama"> Local model on this computer (Ollama, free)</label>
+      <label class="choice"><input type="radio" name="provider" value="openai"> Other model server with an OpenAI-compatible API (LM Studio, llama.cpp, hosted services)</label>
+      <label class="choice"><input type="radio" name="provider" value="claude"> Claude API (paid)</label>
+    </fieldset>
+    <div class="fields" data-for="ollama">
+      <label for="ollama-model">Model</label><select id="ollama-model"></select>
+      <label for="ollama-url">Ollama address</label><input id="ollama-url" value="http://localhost:11434">
+    </div>
+    <div class="fields" data-for="openai" hidden>
+      <label for="openai-url">Server address</label><input id="openai-url" placeholder="http://localhost:1234/v1">
+      <label for="openai-model">Model</label><input id="openai-model" placeholder="model name">
+      <label for="openai-key">API key</label><input id="openai-key" type="password" placeholder="optional; local servers need none" autocomplete="off">
+    </div>
+    <div class="fields" data-for="claude" hidden>
+      <label for="claude-model">Model</label><input id="claude-model" value="claude-opus-5-5">
+      <label for="claude-key">API key</label><input id="claude-key" type="password" autocomplete="off">
+    </div>
+    <p class="hint" id="settings-note"></p>
+    <div class="actions">
+      <button type="submit">Use this model</button>
+      <span class="hint" id="settings-status" aria-live="polite"></span>
+    </div>
+  </form>
+
+  <label class="drop" id="drop">
+    <span id="drop-text">Drop file here, or&nbsp;<span class="choose">select one</span></span>
+    <input type="file" id="file" accept=".pdf,.txt,.md,.markdown,.json,.csv,.html,.htm,.xml">
+  </label>
+
+  <div class="focus">
+    <label for="focus">Taxonomy to extract (optional):</label>
+    <input id="focus" placeholder="e.g. privacy concerns in e-commerce" maxlength="300">
+  </div>
+
+  <div class="controls">
+    <label for="pages">Pages (optional):</label>
+    <input id="pages" placeholder="1–14" aria-describedby="pages-hint">
+    <button id="convert" type="button" disabled>Convert</button>
+    <span class="hint" id="pages-hint">PDF only; leave empty for all pages.</span>
+  </div>
+
+  <hr>
+
+  <p id="result" aria-live="polite"></p>
+  <p id="found" hidden></p>
+  <details id="repairs" hidden><summary></summary><ul></ul></details>
+</main>
+<script>
+(function () {
+  "use strict";
+  var drop = document.getElementById("drop");
+  var dropText = document.getElementById("drop-text");
+  var fileInput = document.getElementById("file");
+  var pagesInput = document.getElementById("pages");
+  var convertButton = document.getElementById("convert");
+  var result = document.getElementById("result");
+  var selected = null;
+  var repairs = document.getElementById("repairs");
+  var found = document.getElementById("found");
+
+  function showFound(taxonomy) {
+    found.textContent = "";
+    found.hidden = !taxonomy;
+    if (!taxonomy) return;
+    found.appendChild(document.createTextNode("Taxonomy identified: "));
+    found.appendChild(el("i", taxonomy.title || taxonomy.subject || "untitled"));
+    if (taxonomy.location) found.appendChild(document.createTextNode(" (" + taxonomy.location + ")"));
+    if (taxonomy.categories && taxonomy.categories.length) {
+      found.appendChild(document.createTextNode(". Top-level categories: " + taxonomy.categories.join("; ") + "."));
+    }
+  }
+
+  function showRepairs(list) {
+    var items = repairs.querySelector("ul");
+    items.textContent = "";
+    repairs.hidden = !list || !list.length;
+    if (repairs.hidden) return;
+    repairs.open = false;
+    repairs.querySelector("summary").textContent = list.length === 1 ?
+      "1 automatic correction to the model's answer" :
+      list.length + " automatic corrections to the model's answer";
+    list.forEach(function (note) { items.appendChild(el("li", note)); });
+  }
+
+  function el(tag, text) {
+    var node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function select(file) {
+    if (!file) return;
+    selected = file;
+    dropText.textContent = "";
+    dropText.appendChild(el("span", "Selected: "));
+    dropText.appendChild(el("span", file.name)).className = "file";
+    dropText.appendChild(el("span", " (" + formatSize(file.size) + ")"));
+    convertButton.disabled = false;
+    result.className = "";
+    result.textContent = "";
+  }
+
+  function showError(message) {
+    result.className = "error";
+    result.textContent = "";
+    result.appendChild(el("b", "Error."));
+    result.appendChild(document.createTextNode(" " + message));
+  }
+
+  function link(href, text) {
+    var a = el("a", text);
+    a.href = href;
+    if (text !== "download") a.target = "_blank";
+    return a;
+  }
+
+  function showResult(data) {
+    result.className = "";
+    result.textContent = "";
+    result.appendChild(el("b", "Result."));
+    result.appendChild(document.createTextNode(" "));
+    result.appendChild(el("i", data.input));
+    if (data.pages) {
+      result.appendChild(document.createTextNode(", pp. " + data.pages[0] + "–" + data.pages[1]));
+    }
+    result.appendChild(document.createTextNode(" → "));
+    result.appendChild(el("i", data.output));
+    result.appendChild(document.createTextNode(". " + data.classes + " classes, " +
+      data.object_properties + " object properties. "));
+    [["owl", "download"], ["text", "extracted text"], ["template", "template"]].forEach(function (item, i) {
+      if (i > 0) result.appendChild(document.createTextNode(" "));
+      result.appendChild(document.createTextNode("["));
+      result.appendChild(link(data.links[item[0]], item[1]));
+      result.appendChild(document.createTextNode("]"));
+    });
+  }
+
+  fileInput.addEventListener("change", function () { select(fileInput.files[0]); });
+
+  ["dragenter", "dragover"].forEach(function (name) {
+    drop.addEventListener(name, function (event) {
+      event.preventDefault();
+      drop.classList.add("over");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (name) {
+    drop.addEventListener(name, function (event) {
+      event.preventDefault();
+      drop.classList.remove("over");
+    });
+  });
+  drop.addEventListener("drop", function (event) {
+    var files = event.dataTransfer && event.dataTransfer.files;
+    if (files && files.length) select(files[0]);
+  });
+
+  convertButton.addEventListener("click", function () {
+    if (!selected) return;
+    convertButton.disabled = true;
+    var job = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) {
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+    var startText = "Converting " + selected.name + " … this can take a few minutes, longer with a local model.";
+    var started = Date.now();
+    var poll = setInterval(function () {
+      fetch("/api/progress/" + job).then(function (r) { return r.json(); }).then(function (data) {
+        if (!data.step || !poll) return;
+        var seconds = Math.round((Date.now() - started) / 1000);
+        result.textContent = "Converting " + selected.name + " — " + data.step + " … (" + seconds + " s)";
+      }).catch(function () {});
+    }, 1500);
+    function stopPolling() { clearInterval(poll); poll = null; }
+    showRepairs([]);
+    showFound(null);
+    result.className = "";
+    result.textContent = startText;
+    var url = "/api/convert?pages=" + encodeURIComponent(pagesInput.value.trim()) +
+      "&focus=" + encodeURIComponent(document.getElementById("focus").value.trim());
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "X-Filename": encodeURIComponent(selected.name),
+        "X-Converter-Client": "1",
+        "X-Job-Id": job,
+        "Content-Type": "application/octet-stream"
+      },
+      body: selected
+    }).then(function (response) {
+      return response.json().catch(function () {
+        return { error: "the server returned HTTP " + response.status };
+      });
+    }).then(function (data) {
+      stopPolling();
+      if (data.error) showError(data.error); else { showResult(data); showFound(data.taxonomy); showRepairs(data.repairs); }
+    }).catch(function () {
+      stopPolling();
+      showError("could not reach the converter. Is it still running?");
+    }).then(function () {
+      convertButton.disabled = false;
+    });
+  });
+
+  // ----- extraction model settings -----
+  var settingsForm = document.getElementById("settings");
+  var changeButton = document.getElementById("change-model");
+  var modelLine = document.getElementById("model");
+  var settingsNote = document.getElementById("settings-note");
+  var settingsStatus = document.getElementById("settings-status");
+  var ollamaSelect = document.getElementById("ollama-model");
+
+  function value(id) { return document.getElementById(id).value.trim(); }
+  function provider() {
+    var checked = settingsForm.querySelector("input[name=provider]:checked");
+    return checked ? checked.value : "ollama";
+  }
+  function showFields() {
+    var chosen = provider();
+    Array.prototype.forEach.call(settingsForm.querySelectorAll(".fields"), function (block) {
+      block.hidden = block.getAttribute("data-for") !== chosen;
+    });
+  }
+  function setModelLine(text) { modelLine.textContent = "Extraction model: " + text; }
+
+  function loadSettings() {
+    return fetch("/api/settings").then(function (r) { return r.json(); }).then(function (data) {
+      setModelLine(data.llm);
+      var current = data.current || {};
+      var ollama = data.ollama || { running: false, models: [] };
+      ollamaSelect.textContent = "";
+      ollama.models.forEach(function (m) {
+        var tooShort = m.context_length !== null && m.context_length < 16384;
+        var label = m.name + (m.parameter_size ? " (" + m.parameter_size + ")" : "") +
+          (tooShort ? " — context too short for long documents" : "");
+        var option = el("option", label);
+        option.value = m.name;
+        ollamaSelect.appendChild(option);
+      });
+      document.getElementById("ollama-url").value = ollama.base_url;
+      if (current.provider === "ollama") ollamaSelect.value = current.model;
+      if (current.provider === "openai") {
+        document.getElementById("openai-url").value = current.base_url;
+        document.getElementById("openai-model").value = current.model;
+      }
+      if (current.provider === "claude") document.getElementById("claude-model").value = current.model;
+      document.getElementById("claude-key").placeholder = data.claude_key_in_environment ?
+        "leave empty to use ANTHROPIC_API_KEY" : "sk-ant-…";
+      var chosen = ["ollama", "openai", "claude"].indexOf(current.provider) >= 0 ? current.provider :
+        (ollama.running ? "ollama" : "claude");
+      settingsForm.querySelector("input[value=" + chosen + "]").checked = true;
+      settingsNote.textContent = ollama.running ?
+        (ollama.models.length ? "" : "Ollama is running but has no models. In a terminal, run: ollama pull llama3.2") :
+        "Ollama is not running. To use free local models, install it from ollama.com, then run: ollama pull llama3.2";
+      showFields();
+    });
+  }
+
+  changeButton.addEventListener("click", function () {
+    var opening = settingsForm.hidden;
+    settingsForm.hidden = !opening;
+    changeButton.setAttribute("aria-expanded", String(opening));
+    settingsStatus.textContent = "";
+    if (opening) loadSettings().catch(function () {});
+  });
+  Array.prototype.forEach.call(settingsForm.querySelectorAll("input[name=provider]"), function (radio) {
+    radio.addEventListener("change", showFields);
+  });
+
+  settingsForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    var chosen = provider();
+    var payload = { provider: chosen };
+    if (chosen === "ollama") { payload.model = ollamaSelect.value; payload.base_url = value("ollama-url"); }
+    if (chosen === "openai") { payload.base_url = value("openai-url"); payload.model = value("openai-model"); payload.api_key = value("openai-key"); }
+    if (chosen === "claude") { payload.model = value("claude-model"); payload.api_key = value("claude-key"); }
+    settingsStatus.textContent = "Saving…";
+    fetch("/api/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Converter-Client": "1" },
+      body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      if (data.error) { settingsStatus.textContent = "Error: " + data.error; return; }
+      setModelLine(data.llm);
+      document.getElementById("claude-key").value = "";
+      document.getElementById("openai-key").value = "";
+      settingsForm.hidden = true;
+      changeButton.setAttribute("aria-expanded", "false");
+    }).catch(function () { settingsStatus.textContent = "Error: could not reach the converter."; });
+  });
+
+  fetch("/api/status").then(function (r) { return r.json(); }).then(function (data) {
+    setModelLine(data.llm);
+  }).catch(function () {});
+
+  // Tell the converter when this window closes, so the program can quit.
+  window.addEventListener("pagehide", function () {
+    if (navigator.sendBeacon) navigator.sendBeacon("/api/goodbye");
+  });
+})();
+</script>
+</body>
+</html>
